@@ -1,0 +1,17 @@
+# python
+backend/.venv/
+backend/data/
+__pycache__/
+*.pyc
+
+# node
+frontend/node_modules/
+frontend/dist/
+
+# local overrides / secrets — never commit real credentials
+backend/config.json
+.mcp.json
+.env
+
+# LibreOffice lock files
+.~lock.*#

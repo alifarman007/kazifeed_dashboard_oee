@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "mssql-vscada": {
+      "type": "stdio",
+      "command": "mssql-mcp-server",
+      "args": [],
+      "env": {
+        "MSSQL_CONNECTION_STRING": "Data Source=YOUR_HOST,1433;Initial Catalog=VSCADA_3;User ID=YOUR_USER;Password=YOUR_PASSWORD;Encrypt=false;TrustServerCertificate=true;",
+        "MSSQL_ENABLE_EXECUTE_QUERY": "true"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "_comment": "Copy to backend/config.json and fill in your values. config.json is gitignored — never commit real credentials.",
+
+  "mssql_host": "192.168.0.10",
+  "mssql_port": 1433,
+  "mssql_user": "YOUR_SQL_USER",
+  "mssql_password": "YOUR_SQL_PASSWORD",
+  "mssql_database": "VSCADA_3",
+
+  "_model_comment": "OEE model parameters. Defaults were derived from 90 days of live plant data; re-tune if the line changes.",
+  "ideal_cycle_min": 7.0,
+  "stop_threshold_min": 20.0,
+  "dosing_tolerance_pct": 0.3,
+  "alarm_lookback_min": 2.0,
+
+  "_shift_comment": "ASSUMPTIONS until confirmed by the plant. A shift whose end is earlier than its start crosses midnight.",
+  "shifts": [
+    { "name": "Shift A", "start": "06:00", "end": "14:00" },
+    { "name": "Shift B", "start": "14:00", "end": "22:00" },
+    { "name": "Shift C", "start": "22:00", "end": "06:00" }
+  ],
+
+  "_break_comment": "Planned breaks are excluded from planned production time and shown as Schedule Loss.",
+  "planned_breaks": [
+    { "label": "Meal break", "start": "13:00", "end": "13:45" }
+  ]
+}
