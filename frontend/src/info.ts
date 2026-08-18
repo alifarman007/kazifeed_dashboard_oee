@@ -120,6 +120,16 @@ export const INFO: Record<string, InfoEntry> = {
     impl:
       'Reason codes are the SCADA alarm codes. Stops without any alarm appear as "No reason recorded" — operator reason entry does not exist in the current SCADA.',
   },
+  input: {
+    title: 'Downtime reason input',
+    requirement: [
+      'The shift timeline’s silver colour means “no reason (when the user doesn’t give input of the reason)” — i.e. the client expects operators to enter reasons for stops.',
+      'Filters: alarm generation, quick notes and settings of different parameters.',
+      'Loss detail list according to the preset reason code: loss, loss category, loss sub-category, site reason.',
+    ],
+    impl:
+      'Pick a stop, choose a suggested reason (or “Other” and type one), adjust the loss classification if needed, add a note, save. This is a browser-only preview — entries are kept in localStorage until the server-side reason table and API are built.',
+  },
   report: {
     title: 'Comprehensive reporting',
     requirement: [

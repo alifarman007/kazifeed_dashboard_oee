@@ -25,8 +25,13 @@ import WaterfallPanel from './components/WaterfallPanel'
 import LossPanel from './components/LossPanel'
 import LossTable from './components/LossTable'
 import ReportView from './components/ReportView'
+import InputView from './components/InputView'
+import { shiftIntervals } from './shifts'
 
 type ParetoMode = 'loss' | 'category' | 'equipment' | 'alarms'
+type Tab = 'dashboard' | 'report' | 'input'
+const tabFromHash = (): Tab =>
+  window.location.hash === '#report' ? 'report' : window.location.hash === '#input' ? 'input' : 'dashboard'
 
 function AlarmBell({ live }: { live: Live | null }) {
   const [open, setOpen] = useState(false)
@@ -70,13 +75,17 @@ function AlarmBell({ live }: { live: Live | null }) {
 }
 
 export default function App() {
-  const [tab, setTabState] = useState<'dashboard' | 'report'>(
-    () => (window.location.hash === '#report' ? 'report' : 'dashboard'),
-  )
-  const setTab = (t: 'dashboard' | 'report') => {
+  const [tab, setTabState] = useState<Tab>(() => tabFromHash())
+  const setTab = (t: Tab) => {
     setTabState(t)
-    window.location.hash = t === 'report' ? '#report' : ''
+    window.location.hash = t === 'dashboard' ? '' : `#${t}`
   }
+  // keep the tab in sync with browser Back/Forward and manual URL edits
+  useEffect(() => {
+    const onHash = () => setTabState(tabFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   const [fs, setFs] = useState<FilterState>({
     preset: 'today',
     ...presetRange('today'),
@@ -123,9 +132,14 @@ export default function App() {
     poll,
   )
   const { data: timeline } = useFetch<Timeline>(
-    tab === 'dashboard' ? `/api/timeline?${qs({ start: fs.start, end: fs.end })}` : null,
+    tab === 'dashboard' || tab === 'input' ? `/api/timeline?${qs({ start: fs.start, end: fs.end })}` : null,
     poll,
   )
+  // selected-shift intervals, used to focus the timeline + the Input tab's stop list
+  const focus = useMemo(() => {
+    const sh = filters?.shifts.find((x) => x.name === fs.shift) ?? null
+    return shiftIntervals(fs.start, fs.end, sh)
+  }, [filters, fs.shift, fs.start, fs.end])
   const { data: skus } = useFetch<{ skus: Sku[]; dosing_coverage: number }>(
     tab === 'dashboard' ? `/api/skus?${qs(winNoRecipes)}` : null,
     poll,
@@ -163,6 +177,9 @@ export default function App() {
           <button className={`tab ${tab === 'report' ? 'active' : ''}`} onClick={() => setTab('report')}>
             Report
           </button>
+          <button className={`tab ${tab === 'input' ? 'active' : ''}`} onClick={() => setTab('input')}>
+            Input
+          </button>
         </div>
         <div className="top-right">
           <span className="note">Mixing line · VSCADA_3</span>
@@ -198,14 +215,23 @@ export default function App() {
       {tab === 'dashboard' ? (
         <div className="grid">
           <OeePanel summary={summary} hourly={hourly} />
-          <TimelineStrip timeline={timeline} />
+          <TimelineStrip timeline={timeline} focus={focus} />
           <SkuPanel skus={skus} speed={speed} />
           <WaterfallPanel steps={waterfall?.steps ?? null} note={waterfall?.note} />
           <LossPanel win={{ start: fs.start, end: fs.end }} pareto={pareto} mode={paretoMode} onMode={setParetoMode} />
           <LossTable win={{ start: fs.start, end: fs.end }} />
         </div>
-      ) : (
+      ) : tab === 'report' ? (
         <ReportView report={report} />
+      ) : (
+        <InputView
+          timeline={timeline}
+          focus={focus}
+          start={fs.start}
+          end={fs.end}
+          poll={poll}
+          windowLabel={`${fs.start}_${fs.end}`}
+        />
       )}
 
       <p className="note" style={{ marginTop: 18 }}>

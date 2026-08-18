@@ -102,6 +102,19 @@ all parameters in `backend/app/config.py`, overridable via `backend/config.json`
   the client's own requirement text transcribed from
   `client_given_files/Dashboard.odg` plus how we compute it here — keep
   `info.ts` in sync if analytics semantics change).
+- **Input tab (`components/InputView.tsx`, `reasons.ts`, `shifts.ts`)** —
+  operator downtime-reason entry. FRONTEND-ONLY PREVIEW by design: entries live
+  in localStorage (`oee-downtime-reasons`) until the client approves the flow;
+  then build the real table + API and feed the dashboard's silver "no reason"
+  stops. Stops come from `/api/losses/table` (UNCLIPPED start/end) and entries
+  are keyed by that true start — NOT by `/api/timeline` segment starts, which
+  are clipped to the window and therefore change with the date preset. The
+  strip is matched to stops by overlap. Multi-tab safe (re-reads storage before
+  each write + `storage` listener).
+  `reasons.ts` CATALOG mirrors the mockup's Loss → Category → Sub-category →
+  Site Reason columns. Dashboard/Report tabs deliberately ignore these entries
+  (they show DB truth only). `TimelineStrip` gained optional
+  focus/overrides/selectedKey/onSelect props — omit them and it behaves as before.
 - API surface: `/api/summary`, `/api/oee/hourly`, `/api/skus`, `/api/speed`,
   `/api/timeline`, `/api/waterfall`, `/api/losses/{pareto,hourly,table}`,
   `/api/report`, `/api/live`, `/api/filters`, `/api/sync/{status,refresh}`.
